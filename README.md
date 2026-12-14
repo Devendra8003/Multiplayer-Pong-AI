@@ -62,7 +62,7 @@ Multiplayer-Pong-AI/
 ### 1. Clone the repository
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/Devendra8003/Multiplayer-Pong-AI.git
 cd Multiplayer-Pong-AI
 ```
 
