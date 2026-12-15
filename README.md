@@ -10,7 +10,6 @@ A real-time, browser-based multiplayer Pong game where two players can compete a
 - Server-authoritative ball and paddle movement.
 - Synchronized game state and scores.
 - First player to reach 5 points wins.
-- Player disconnection and reconnection handling.
 - Interactive game board built with HTML5 Canvas.
 - Responsive user interface.
 
