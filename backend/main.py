@@ -201,7 +201,10 @@ async def websocket_endpoint(websocket: WebSocket, room_code: str):
             room["game_task"].cancel()
             room["game_task"] = None
 
-        await broadcast_state(room)
+        if not room["players"]:
+            rooms.pop(room_code, None)
+        else:
+            await broadcast_state(room)
 
 
 @app.get("/")
