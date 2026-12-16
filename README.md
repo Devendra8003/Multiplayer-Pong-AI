@@ -2,6 +2,16 @@
 
 A real-time, browser-based multiplayer Pong game where two players can compete against each other using separate browser sessions.
 
+## Live Demo
+
+**Play PONGARENA:** https://pongarena-frontend.onrender.com
+
+**Backend Service:** https://pongarena-backend.onrender.com
+
+**API Documentation:** https://pongarena-backend.onrender.com/docs
+
+The application is deployed on Render.
+
 ## Features
 
 - Create a multiplayer game room.
