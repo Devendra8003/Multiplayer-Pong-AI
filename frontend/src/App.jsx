@@ -17,6 +17,9 @@ function App() {
 
   const socketRef = useRef(null)
   const canvasRef = useRef(null)
+  const touchTargetRef = useRef(null)
+  const touchActiveRef = useRef(false)
+  const lastTouchDirectionRef = useRef(0)
 
   function connectToRoom(code) {
     setRoomCode(code)
@@ -235,6 +238,73 @@ function App() {
     }
   }, [player, screen])
 
+
+  function sendTouchDirection(direction) {
+    if (lastTouchDirectionRef.current === direction) return
+
+    lastTouchDirectionRef.current = direction
+
+    if (socketRef.current?.readyState === WebSocket.OPEN) {
+      socketRef.current.send(JSON.stringify({
+        type: 'input',
+        direction,
+      }))
+    }
+  }
+
+  function handleTouchStart(event) {
+    if (!gameState || gameState.status !== 'playing' || !player) return
+
+    event.preventDefault()
+    touchActiveRef.current = true
+    touchTargetRef.current = event.currentTarget
+    event.currentTarget.setPointerCapture(event.pointerId)
+
+    handleTouchMove(event)
+  }
+
+  function handleTouchMove(event) {
+    if (!touchActiveRef.current || !gameState || !player) return
+
+    event.preventDefault()
+
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    const rect = canvas.getBoundingClientRect()
+    if (rect.height <= 0) return
+
+    const touchY = (event.clientY - rect.top) * (500 / rect.height)
+    const paddleCenter = gameState.paddles[player] + 45
+    const deadZone = 10
+
+    let direction = 0
+
+    if (touchY < paddleCenter - deadZone) {
+      direction = -1
+    } else if (touchY > paddleCenter + deadZone) {
+      direction = 1
+    }
+
+    sendTouchDirection(direction)
+  }
+
+  function handleTouchEnd(event) {
+    if (!touchActiveRef.current) return
+
+    event.preventDefault()
+    touchActiveRef.current = false
+
+    sendTouchDirection(0)
+
+    const target = touchTargetRef.current
+    touchTargetRef.current = null
+
+    if (target?.hasPointerCapture(event.pointerId)) {
+      target.releasePointerCapture(event.pointerId)
+    }
+  }
+
   function leaveGame() {
     socketRef.current?.close()
     socketRef.current = null
@@ -413,6 +483,10 @@ function App() {
               ref={canvasRef}
               width="800"
               height="500"
+              onPointerDown={handleTouchStart}
+              onPointerMove={handleTouchMove}
+              onPointerUp={handleTouchEnd}
+              onPointerCancel={handleTouchEnd}
             />
           </div>
 
@@ -427,8 +501,8 @@ function App() {
           ) : (
             <p className="game-message">
               {player === 'player1'
-                ? 'Use W and S to move your paddle.'
-                : 'Use ↑ and ↓ to move your paddle.'}
+                ? 'Use W and S or drag the game board to move your paddle.'
+                : 'Use arrow keys or drag the game board to move your paddle.'}
             </p>
           )}
 
